@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三角函数诱导公式挑战</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1b2440, #0a0e1a 65%);
+    color: #e8ecf5;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 28px 16px 60px;
+  }
+  .app { width: 100%; max-width: 700px; }
+  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: 1px; }
+  .sub { color: #8896b5; margin: 0 0 26px; font-size: 14px; }
+
+  .screen[hidden] { display: none; }
+
+  /* ---- 设置页 ---- */
+  .mode-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
+  .mode-btn {
+    padding: 16px 20px; font-size: 16px; text-align: left;
+    border-radius: 14px; border: 1px solid #2c3a5c; background: #131a2c;
+    color: #c8d3ea; cursor: pointer; transition: all .15s; font-family: inherit;
+  }
+  .mode-btn:hover { background: #1a2338; border-color: #3f5585; }
+  .mode-btn.active { background: #1d2b4d; border-color: #5b8dff; color: #fff; box-shadow: 0 0 0 1px #5b8dff inset; }
+
+  .primary {
+    width: 100%; padding: 18px; font-size: 18px; font-weight: 600; font-family: inherit;
+    border-radius: 14px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #4d7cff, #7b5bff);
+    color: #fff; transition: transform .12s, filter .15s;
+  }
+  .primary:hover { filter: brightness(1.12); }
+  .primary:active { transform: scale(.98); }
+
+  .note { color: #6f7c99; font-size: 13px; line-height: 1.7; margin-top: 18px; }
+
+  /* ---- 答题页 ---- */
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 14px; color: #8896b5; padding: 0 4px 14px;
+  }
+  .hud b { color: #cfe0ff; font-size: 17px; }
+  #timer { color: #7ee0b8; }
+
+  .question {
+    font-size: 34px; font-weight: 600; text-align: center;
+    padding: 40px 16px; margin-bottom: 24px;
+    background: #111829; border-radius: 18px; border: 1px solid #24304d;
+    letter-spacing: 1px; word-break: break-all;
+  }
+
+  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 460px) { .options { grid-template-columns: 1fr; } }
+
+  .option {
+    padding: 20px 12px; font-size: 21px; font-family: inherit;
+    border-radius: 14px; border: 1px solid #2c3a5c; background: #141c30;
+    color: #e8ecf5; cursor: pointer; transition: background .12s, border-color .12s;
+  }
+  .option:hover { background: #1c2740; border-color: #4a6bb5; }
+
+  @keyframes popIn { 0%{transform:scale(1)} 55%{transform:scale(1.07)} 100%{transform:scale(1)} }
+  @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 75%{transform:translateX(9px)} }
+
+  .option.correct { background: #15774a; border-color: #2ee08a; color: #eafff4; animation: popIn .25s ease; }
+  .option.wrong   { background: #8c1f1f; border-color: #ff6b6b; color: #ffecec; animation: shakeX .25s ease; }
+
+  /* ---- 结果页 ---- */
+  .verdict {
+    font-size: 30px; text-align: center; margin: 4px 0 22px; letter-spacing: 1px;
+  }
+  .verdict.t1 { color: #ffd166; }
+  .verdict.t2 { color: #7ee0b8; }
+  .verdict.t3 { color: #8ab4ff; }
+  .verdict.t4 { color: #c79bff; }
+  .verdict.t5 { color: #ff9de2; }
+  .verdict.t6 { color: #6ee7ff; }
+  .verdict.fail { color: #ff6b6b; }
+
+  .stats { display: flex; gap: 12px; margin-bottom: 10px; }
+  .stat {
+    flex: 1; background: #131a2c; border: 1px solid #24304d;
+    border-radius: 14px; padding: 16px 8px; text-align: center;
+  }
+  .stat span { display: block; font-size: 12px; color: #7f8db0; margin-bottom: 6px; }
+  .stat b { font-size: 22px; color: #cfe0ff; }
+
+  .review { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .rev-item {
+    background: #111829; border: 1px solid #24304d; border-left-width: 4px;
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .rev-item.ok { border-left-color: #2ee08a; }
+  .rev-item.no { border-left-color: #ff6b6b; }
+  .rev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .rev-num {
+    font-size: 12px; color: #7f8db0; background: #1c2740;
+    border-radius: 6px; padding: 2px 8px;
+  }
+  .rev-q { font-size: 17px; font-weight: 600; letter-spacing: .5px; }
+  .rev-mark { margin-left: auto; font-size: 16px; }
+  .rev-body { font-size: 13px; color: #93a1c2; }
+  .rev-body b.you { color: #ffb3b3; }
+  .rev-body b.you.good { color: #8ff0c0; }
+  .rev-body b.right { color: #8ff0c0; }
+
+  .again { margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 设置页 ========== -->
+  <section id="setup" class="screen">
+    <h1>三角函数诱导公式挑战</h1>
+    <p class="sub">共 12 题 · 四选一 · 计时作答</p>
+
+    <div class="mode-list">
+      <button class="mode-btn active" data-mode="sc">① 只包含 sin / cos</button>
+      <button class="mode-btn" data-mode="tan">② 只包含 tan</button>
+      <button class="mode-btn" data-mode="all">③ 全部包含</button>
+    </div>
+
+    <button id="startBtn" class="primary">开始挑战</button>
+
+    <p class="note">
+      分数 = 用时(s) ÷ 正确率，<b>越小越好</b>。<br>
+      正确率低于 50% 直接判定为 ∞ 分不及格。<br>
+      答题后的反馈动画时间（每题 0.25s）不计入用时。
+    </p>
+  </section>
+
+  <!-- ========== 答题页 ========== -->
+  <section id="quiz" class="screen" hidden>
+    <div class="hud">
+      <span>第 <b id="qIndex">1</b> / 12 题</span>
+      <span>⏱ <b id="timer">0.0</b>s</span>
+      <span>✓ <b id="correctCount">0</b></span>
+    </div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+  </section>
+
+  <!-- ========== 结果页 ========== -->
+  <section id="result" class="screen" hidden>
+    <div id="resultContent"></div>
+  </section>
+
+</div>
+
+<script>
+/* ========================================================
+   基础工具
+   ======================================================== */
+const TOTAL = 12;
+
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function isEven(n) { return n % 2 === 0; }
+
+/* ========================================================
+   核心：化简  f(m·π/2 + s·α)  →  sign · base(α)
+   base ∈ 'sin' | 'cos' | 'tan' | 'cot'
+   ======================================================== */
+function simplify(func, m, s) {
+  if (func === 'sin') {
+    if (isEven(m)) {
+      const k = m / 2;
+      const sign = isEven(k) ? 1 : -1;
+      return { sign: sign * s, base: 'sin' };
+    } else {
+      const k = (m - 1) / 2;
+      const sign = isEven(k) ? 1 : -1;
+      return { sign: sign, base: 'cos' };
+    }
+  }
+  if (func === 'cos') {
+    if (isEven(m)) {
+      const k = m / 2;
+      const sign = isEven(k) ? 1 : -1;
+      return { sign: sign, base: 'cos' };
+    } else {
+      const k = (m - 1) / 2;
+      const sign = isEven(k) ? 1 : -1;
+      return { sign: sign * (-s), base: 'sin' };
+    }
+  }
+  // tan：周期 π，只看 m 的奇偶
+  if (isEven(m)) {
+    return { sign: s, base: 'tan' };
+  } else {
+    return { sign: -s, base: 'cot' };
+  }
+}
+
+/* ========================================================
+   展示
+   ======================================================== */
+function piTermStr(absM) {
+  if (isEven(absM)) {
+    const k = absM / 2;
+    return k === 1 ? 'π' : k + 'π';
+  } else {
+    return absM === 1 ? 'π/2' : absM + 'π/2';
+  }
+}
+
+function buildExpr(func, m, s) {
+  const absM = Math.abs(m);
+  const p = piTermStr(absM);
+  const negM = m < 0;
+  let inner;
+  if (Math.random() < 0.5) {
+    inner = (negM ? '−' : '') + p + (s > 0 ? ' + ' : ' − ') + 'α';
+  } else {
+    inner = (s > 0 ? 'α' : '−α') + (negM ? ' − ' : ' + ') + p;
+  }
+  return `${func}(${inner})`;
+}
+
+function optionText(o) {
+  const core = o.base === 'cot' ? '1/tan α' : `${o.base} α`;
+  return (o.sign < 0 ? '−' : '') + core;
+}
+
+function sameOption(a, b) {
+  return a.sign === b.sign && a.base === b.base;
+}
+
+/* ========================================================
+   选项池
+   ======================================================== */
+const TRIG_OPTIONS = [
+  { sign: 1,  base: 'sin' },
+  { sign: -1, base: 'sin' },
+  { sign: 1,  base: 'cos' },
+  { sign: -1, base: 'cos' }
+];
+const TAN_OPTIONS = [
+  { sign: 1,  base: 'tan' },
+  { sign: -1, base: 'tan' },
+  { sign: 1,  base: 'cot' },
+  { sign: -1, base: 'cot' }
+];
+
+/* ========================================================
+   出题
+   ======================================================== */
+function makeQuestion(mode) {
+  for (;;) {
+    let func;
+    const r = Math.random();
+    if (mode === 'sc')       func = r < 0.5 ? 'sin' : 'cos';
+    else if (mode === 'tan') func = 'tan';
+    else                     func = r < 0.34 ? 'sin' : r < 0.67 ? 'cos' : 'tan';
+
+    let m = 0;
+    while (m === 0) m = randInt(-10, 10);
+    const s = Math.random() < 0.5 ? 1 : -1;
+
+    const ans = simplify(func, m, s);
+
+    // 排除结果恰为 +sinα / +cosα / +tanα 的题目
+    if (ans.sign === 1 && (ans.base === 'sin' || ans.base === 'cos' || ans.base === 'tan')) {
+      continue;
+    }
+
+    const display = buildExpr(func, m, s);
+    const pool = (func === 'tan') ? TAN_OPTIONS : TRIG_OPTIONS;
+    const options = shuffle(pool.map(o => ({ ...o })));
+
+    return { display, answer: ans, options, userAnswer: null, userCorrect: false };
+  }
+}
+
+/* ========================================================
+   计时器（可暂停，用于扣除反馈动画时间）
+   ======================================================== */
+let accumulated = 0;
+let runningSince = null;
+
+function tStart()  { accumulated = 0; runningSince = Date.now(); }
+function tPause()  { if (runningSince !== null) { accumulated += Date.now() - runningSince; runningSince = null; } }
+function tResume() { if (runningSince === null) runningSince = Date.now(); }
+function tElapsed(){ return accumulated + (runningSince !== null ? Date.now() - runningSince : 0); }
+
+/* ========================================================
+   游戏状态
+   ======================================================== */
+let mode = 'sc';
+let questions = [];
+let current = 0;
+let correct = 0;
+let answered = false;
+let tickId = null;
+
+/* ========================================================
+   界面切换
+   ======================================================== */
+function showScreen(name) {
+  ['setup', 'quiz', 'result'].forEach(id => {
+    document.getElementById(id).hidden = (id !== name);
+  });
+}
+
+/* ========================================================
+   模式选择
+   ======================================================== */
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', startGame);
+
+/* ========================================================
+   开始 / 重开
+   ======================================================== */
+function startGame() {
+  // 清理上一局可能残留的计时器
+  clearInterval(tickId);
+  tickId = null;
+
+  questions = [];
+  for (let i = 0; i < TOTAL; i++) questions.push(makeQuestion(mode));
+
+  current = 0;
+  correct = 0;
+  answered = false;
+
+  // 重置 HUD
+  document.getElementById('qIndex').textContent = '1';
+  document.getElementById('correctCount').textContent = '0';
+  document.getElementById('timer').textContent = '0.0';
+  document.getElementById('question').textContent = '';
+  document.getElementById('options').innerHTML = '';
+  document.getElementById('resultContent').innerHTML = '';
+
+  showScreen('quiz');
+
+  tStart();
+
+  tickId = setInterval(() => {
+    document.getElementById('timer').textContent = (tElapsed() / 1000).toFixed(1);
+  }, 100);
+
+  renderQuestion();
+}
+
+function restart() {
+  // 彻底停止计时
+  clearInterval(tickId);
+  tickId = null;
+  tPause();
+  accumulated = 0;
+  runningSince = null;
+
+  // 清空本局状态（保留当前选中的模式）
+  questions = [];
+  current = 0;
+  correct = 0;
+  answered = false;
+
+  document.getElementById('qIndex').textContent = '1';
+  document.getElementById('correctCount').textContent = '0';
+  document.getElementById('timer').textContent = '0.0';
+  document.getElementById('question').textContent = '';
+  document.getElementById('options').innerHTML = '';
+  document.getElementById('resultContent').innerHTML = '';
+
+  showScreen('setup');
+}
+
+/* ========================================================
+   渲染题目
+   ======================================================== */
+function renderQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById('qIndex').textContent = current + 1;
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('question').textContent = q.display;
+
+  const box = document.getElementById('options');
+  box.innerHTML = '';
+
+  q.options.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = optionText(o);
+    btn.dataset.i = i;
+    btn.addEventListener('click', () => choose(btn, o, i));
+    box.appendChild(btn);
+  });
+}
+
+/* ========================================================
+   作答
+   ======================================================== */
+function choose(btn, opt, idx) {
+  if (answered) return;
+  answered = true;
+
+  tPause();   // 反馈动画期间不计时
+
+  const q = questions[current];
+  const isRight = sameOption(opt, q.answer);
+
+  q.userAnswer = opt;
+  q.userCorrect = isRight;
+  if (isRight) correct++;
+
+  btn.classList.add(isRight ? 'correct' : 'wrong');
+
+  if (!isRight) {
+    const btns = document.querySelectorAll('.option');
+    btns.forEach((b, i) => {
+      if (sameOption(q.options[i], q.answer)) b.classList.add('correct');
+    });
+  }
+
+  document.getElementById('correctCount').textContent = correct;
+
+  setTimeout(() => {
+    if (current === TOTAL - 1) {
+      finish();
+    } else {
+      current++;
+      renderQuestion();
+      tResume();   // 下一题开始，继续计时
+    }
+  }, 250);
+}
+
+/* ========================================================
+   结束
+   ======================================================== */
+function finish() {
+  clearInterval(tickId);
+  tickId = null;
+  tPause();
+
+  const timeSec = tElapsed() / 1000;
+  const acc = correct / TOTAL;
+
+  let score, verdict, cls;
+
+  if (acc < 0.5) {
+    score = Infinity;
+    verdict = '不及格，再接再厉。给我重修😠';
+    cls = 'fail';
+  } else {
+    score = timeSec / acc;
+    if (score <= 24)       { verdict = '是人？';               cls = 't1'; }
+    else if (score <= 48)  { verdict = '外星人';               cls = 't2'; }
+    else if (score <= 72)  { verdict = '神';                   cls = 't3'; }
+    else if (score <= 96)  { verdict = '666';                  cls = 't4'; }
+    else if (score <= 120) { verdict = '（这里或许有）超人';    cls = 't5'; }
+    else if (score <= 144) { verdict = '天才';                 cls = 't6'; }
+    else                   { verdict = '不及格，再接再厉。给我重修😠'; cls = 'fail'; }
+  }
+
+  // 逐题回顾
+  let review = '';
+  questions.forEach((q, i) => {
+    const ok = q.userCorrect;
+    review += `
+      <div class="rev-item ${ok ? 'ok' : 'no'}">
+        <div class="rev-head">
+          <span class="rev-num">第 ${i + 1} 题</span>
+          <span class="rev-q">${q.display}</span>
+          <span class="rev-mark">${ok ? '✅' : '❌'}</span>
+        </div>
+        <div class="rev-body">
+          你的答案：<b class="you ${ok ? 'good' : ''}">${optionText(q.userAnswer)}</b>
+          ｜ 正确答案：<b class="right">${optionText(q.answer)}</b>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('resultContent').innerHTML = `
+    <h2 class="verdict ${cls}">${verdict}</h2>
+
+    <div class="stats">
+      <div class="stat"><span>用时</span><b>${timeSec.toFixed(1)}s</b></div>
+      <div class="stat"><span>正确率</span><b>${(acc * 100).toFixed(0)}%</b></div>
+      <div class="stat"><span>得分</span><b>${score === Infinity ? '∞' : score.toFixed(2)}</b></div>
+    </div>
+
+    <p class="note">
+      得分 = 用时 ÷ 正确率，越小越好。<br>
+      注：（WSNB!WHJNB!）每题答完后的 0.25s 反馈动画时间已从计时中扣除，不计入用时。
+    </p>
+
+    <div class="review">${review}</div>
+
+    <button class="primary again" id="againBtn">再来一次</button>
+  `;
+
+  document.getElementById('againBtn').addEventListener('click', restart);
+
+  showScreen('result');
+}
+</script>
+</body>
+</html>
