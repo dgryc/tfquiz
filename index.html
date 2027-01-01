@@ -3,154 +3,334 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>三角函数诱导公式挑战</title>
+<title>三角函数公式挑战（WSNB;WHJNB）</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <style>
   * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
   body {
-    margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
     background: radial-gradient(circle at 50% 0%, #1b2440, #0a0e1a 65%);
     color: #e8ecf5;
     min-height: 100vh;
     display: flex;
     justify-content: center;
-    padding: 28px 16px 60px;
+    padding: 22px 14px 60px;
   }
-  .app { width: 100%; max-width: 700px; }
-  h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: 1px; }
-  .sub { color: #8896b5; margin: 0 0 26px; font-size: 14px; }
-
+  .app { width: 100%; max-width: 780px; }
+  h1 { font-size: 23px; margin: 0 0 6px; letter-spacing: 1px; }
+  .sub { color: #8896b5; margin: 0 0 18px; font-size: 13px; }
   .screen[hidden] { display: none; }
 
-  /* ---- 设置页 ---- */
-  .mode-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 26px; }
-  .mode-btn {
-    padding: 16px 20px; font-size: 16px; text-align: left;
-    border-radius: 14px; border: 1px solid #2c3a5c; background: #131a2c;
-    color: #c8d3ea; cursor: pointer; transition: all .15s; font-family: inherit;
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab {
+    flex: 1; padding: 11px 8px; font-size: 14px; font-family: inherit;
+    border-radius: 11px; border: 1px solid #2c3a5c; background: #101727;
+    color: #93a1c2; cursor: pointer; transition: all .15s;
   }
-  .mode-btn:hover { background: #1a2338; border-color: #3f5585; }
-  .mode-btn.active { background: #1d2b4d; border-color: #5b8dff; color: #fff; box-shadow: 0 0 0 1px #5b8dff inset; }
+  .tab:hover { background: #172033; }
+  .tab.active { background: #1d2b4d; border-color: #5b8dff; color: #fff; }
+
+  .sec-title { font-size: 13px; color: #7f8db0; letter-spacing: 1px; margin: 20px 0 9px; }
+  .cat-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 540px) { .cat-list { grid-template-columns: 1fr; } }
+  .cat-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: 11px;
+    border: 1px solid #2c3a5c; background: #131a2c; cursor: pointer;
+    transition: all .12s; font-size: 13px;
+  }
+  .cat-item:hover { background: #1a2338; border-color: #3f5585; }
+  .cat-item.checked { background: #17233d; border-color: #4d7cff; }
+  .cat-item input { accent-color: #5b8dff; width: 14px; height: 14px; flex-shrink: 0; }
+  .cat-name { flex: 1; }
+  .cat-tag {
+    font-size: 10.5px; color: #7f8db0; background: #1c2740;
+    padding: 1px 6px; border-radius: 5px; white-space: nowrap;
+  }
+
+  .seg { display: flex; gap: 7px; flex-wrap: wrap; }
+  .seg button {
+    flex: 1 1 76px; padding: 11px 6px; font-size: 13.5px; font-family: inherit;
+    border-radius: 11px; border: 1px solid #2c3a5c; background: #131a2c;
+    color: #93a1c2; cursor: pointer; transition: all .12s;
+  }
+  .seg button:hover { background: #1a2338; }
+  .seg button.active { background: #1d2b4d; border-color: #5b8dff; color: #fff; }
 
   .primary {
-    width: 100%; padding: 18px; font-size: 18px; font-weight: 600; font-family: inherit;
-    border-radius: 14px; border: none; cursor: pointer;
+    width: 100%; padding: 16px; font-size: 17px; font-weight: 600; font-family: inherit;
+    border-radius: 14px; border: none; cursor: pointer; margin-top: 20px;
     background: linear-gradient(135deg, #4d7cff, #7b5bff);
     color: #fff; transition: transform .12s, filter .15s;
   }
   .primary:hover { filter: brightness(1.12); }
   .primary:active { transform: scale(.98); }
 
-  .note { color: #6f7c99; font-size: 13px; line-height: 1.7; margin-top: 18px; }
+  .note { color: #6f7c99; font-size: 12px; line-height: 1.75; margin-top: 14px; }
 
-  /* ---- 答题页 ---- */
+  .tier-preview {
+    margin-top: 16px; background: #101727; border: 1px solid #202b44;
+    border-radius: 13px; padding: 12px 16px;
+  }
+  .tier-preview h4 {
+    margin: 0 0 8px; font-size: 13px; color: #cfe0ff; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .tier-preview h4 span { font-size: 12px; color: #7ee0b8; }
+  .tier-row {
+    display: flex; justify-content: space-between; font-size: 12px;
+    padding: 4px 0; color: #8b99b9; border-bottom: 1px solid #1a2338;
+  }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-row b { color: #cfe0ff; }
+  .tier-row.cur { color: #ffd166; }
+  .tier-row.cur b { color: #ffd166; }
+
+  .mask-bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 14px; position: sticky; top: 0; z-index: 5;
+    background: linear-gradient(#0d1320, rgba(13,19,32,.88));
+    padding: 9px 0; backdrop-filter: blur(6px);
+  }
+  .mask-bar .ghost {
+    padding: 8px 14px; font-size: 12.5px; font-family: inherit;
+    border-radius: 10px; border: 1px solid #2c3a5c; background: #131a2c;
+    color: #c8d3ea; cursor: pointer; transition: all .12s;
+  }
+  .mask-bar .ghost:hover { background: #1a2338; border-color: #4a6bb5; }
+  .mask-bar .ghost.on { background: #3a2352; border-color: #b07bff; color: #e8d4ff; }
+  .mask-bar .ghost.rev-on { background: #1d3b4d; border-color: #4dc9ff; color: #b8ecff; }
+  .mask-hint { color: #6f7c99; font-size: 11.5px; width: 100%; }
+
+  .fgroup { margin-bottom: 18px; }
+  .fgroup-title {
+    font-size: 13px; color: #8ab4ff; letter-spacing: 1px;
+    margin: 0 0 7px; padding-left: 9px; border-left: 3px solid #4d7cff;
+  }
+  .fgroup-body {
+    background: #101727; border: 1px solid #202b44; border-radius: 13px;
+    padding: 3px 15px;
+  }
+  .fitem {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 0; border-bottom: 1px solid #1a2338;
+    font-size: 15px;
+  }
+  .fitem:last-child { border-bottom: none; }
+  .fitem-content {
+    flex: 1; min-width: 0;
+    overflow-x: auto; overflow-y: hidden;
+  }
+  .rev-label {
+    display: inline-block; font-size: 10.5px; color: #ffb86b;
+    background: #3a2a1a; padding: 1px 6px; border-radius: 5px;
+    margin-right: 6px; vertical-align: middle;
+  }
+  .rev-btn {
+    flex-shrink: 0; padding: 4px 9px; font-size: 12px; font-family: inherit;
+    border-radius: 6px; border: 1px solid #2c3a5c; background: #131a2c;
+    color: #93a1c2; cursor: pointer; transition: all .12s;
+  }
+  .rev-btn:hover { background: #1a2338; border-color: #4a6bb5; color: #fff; }
+
+  .maskable {
+    display: inline-block; border-radius: 5px; cursor: pointer;
+    transition: filter .16s, background .16s; padding: 0 2px;
+  }
+  .maskable.masked {
+    filter: blur(7px); background: #24304d; user-select: none;
+  }
+  .maskable.masked:hover { filter: blur(4px); }
+
   .hud {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 14px; color: #8896b5; padding: 0 4px 14px;
+    font-size: 13px; color: #8896b5; padding: 0 4px 12px; flex-wrap: wrap; gap: 6px;
   }
-  .hud b { color: #cfe0ff; font-size: 17px; }
+  .hud b { color: #cfe0ff; font-size: 16px; }
   #timer { color: #7ee0b8; }
+  .mini-btn {
+    padding: 5px 12px; font-size: 12px; font-family: inherit;
+    border-radius: 8px; border: 1px solid #7c4a4a; background: #2a1a1a;
+    color: #ffb3b3; cursor: pointer;
+  }
+  .mini-btn:hover { background: #3a2222; }
 
   .question {
-    font-size: 34px; font-weight: 600; text-align: center;
-    padding: 40px 16px; margin-bottom: 24px;
+    text-align: center; padding: 28px 14px; margin-bottom: 16px;
     background: #111829; border-radius: 18px; border: 1px solid #24304d;
-    letter-spacing: 1px; word-break: break-all;
+    overflow-x: auto; min-height: 100px;
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
   }
+  .question .katex { font-size: 1.5em; }
 
-  .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 460px) { .options { grid-template-columns: 1fr; } }
-
-  .option {
-    padding: 20px 12px; font-size: 21px; font-family: inherit;
-    border-radius: 14px; border: 1px solid #2c3a5c; background: #141c30;
-    color: #e8ecf5; cursor: pointer; transition: background .12s, border-color .12s;
+  .slot {
+    display: inline-block; min-width: 46px; padding: 2px 8px; margin: 0 3px;
+    border-bottom: 2px solid #5b8dff; text-align: center;
+    transition: all .15s; vertical-align: middle;
   }
-  .option:hover { background: #1c2740; border-color: #4a6bb5; }
+  .question .slot { cursor: pointer; }
+  .slot .katex { font-size: 1.1em; }
+  .slot.filled { color: #8ff0c0; border-color: #2ee08a; }
+  .slot.correct { background: #15774a; border-color: #2ee08a; border-radius: 6px; }
+  .slot.wrong { background: #8c1f1f; border-color: #ff6b6b; border-radius: 6px; }
+  .slot-q { color: #5b8dff; font-weight: 700; }
 
-  @keyframes popIn { 0%{transform:scale(1)} 55%{transform:scale(1.07)} 100%{transform:scale(1)} }
-  @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-9px)} 75%{transform:translateX(9px)} }
-
-  .option.correct { background: #15774a; border-color: #2ee08a; color: #eafff4; animation: popIn .25s ease; }
-  .option.wrong   { background: #8c1f1f; border-color: #ff6b6b; color: #ffecec; animation: shakeX .25s ease; }
-
-  /* ---- 结果页 ---- */
-  .verdict {
-    font-size: 30px; text-align: center; margin: 4px 0 22px; letter-spacing: 1px;
+  .blanks-panel { display: flex; flex-direction: column; gap: 10px; }
+  .blank-group {
+    background: #111829; border: 1px solid #24304d; border-radius: 13px;
+    padding: 11px 13px;
   }
-  .verdict.t1 { color: #ffd166; }
-  .verdict.t2 { color: #7ee0b8; }
-  .verdict.t3 { color: #8ab4ff; }
-  .verdict.t4 { color: #c79bff; }
-  .verdict.t5 { color: #ff9de2; }
-  .verdict.t6 { color: #6ee7ff; }
+  .blank-label {
+    font-size: 12px; color: #8ab4ff; margin-bottom: 8px; letter-spacing: .5px;
+  }
+  .blank-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .blank-options button {
+    padding: 9px 13px; font-family: inherit; border-radius: 10px;
+    border: 1px solid #2c3a5c; background: #141c30; color: #e8ecf5;
+    cursor: pointer; transition: all .12s; overflow-x: auto;
+  }
+  .blank-options button .katex { font-size: 1.05em; }
+  .blank-options button:hover { background: #1c2740; border-color: #4a6bb5; }
+  .blank-options button.selected { background: #1d2b4d; border-color: #5b8dff; }
+  .blank-options button.correct { background: #15774a; border-color: #2ee08a; }
+  .blank-options button.wrong { background: #8c1f1f; border-color: #ff6b6b; }
+
+  @keyframes popIn { 0%{transform:scale(1)} 55%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  @keyframes shakeX { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .blank-options button.correct { animation: popIn .25s ease; }
+  .blank-options button.wrong { animation: shakeX .25s ease; }
+
+  .verdict { font-size: 26px; text-align: center; margin: 6px 0 18px; letter-spacing: 1px; }
+  .verdict.t1 { color: #ffd166; } .verdict.t2 { color: #7ee0b8; }
+  .verdict.t3 { color: #8ab4ff; } .verdict.t4 { color: #c79bff; }
+  .verdict.t5 { color: #ff9de2; } .verdict.t6 { color: #6ee7ff; }
   .verdict.fail { color: #ff6b6b; }
 
-  .stats { display: flex; gap: 12px; margin-bottom: 10px; }
+  .stats { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
   .stat {
-    flex: 1; background: #131a2c; border: 1px solid #24304d;
-    border-radius: 14px; padding: 16px 8px; text-align: center;
+    flex: 1 1 80px; background: #131a2c; border: 1px solid #24304d;
+    border-radius: 12px; padding: 12px 6px; text-align: center;
   }
-  .stat span { display: block; font-size: 12px; color: #7f8db0; margin-bottom: 6px; }
-  .stat b { font-size: 22px; color: #cfe0ff; }
+  .stat span { display: block; font-size: 11px; color: #7f8db0; margin-bottom: 4px; }
+  .stat b { font-size: 18px; color: #cfe0ff; }
 
-  .review { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .tier-table {
+    background: #101727; border: 1px solid #202b44; border-radius: 13px;
+    padding: 11px 15px; margin-top: 12px; font-size: 12px; color: #8b99b9;
+    line-height: 1.85;
+  }
+  .tier-table b { color: #cfe0ff; }
+
+  /* 结算页回顾：自然展开，无内部滚动条 */
+  .review {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .rev-item {
     background: #111829; border: 1px solid #24304d; border-left-width: 4px;
-    border-radius: 12px; padding: 12px 14px;
+    border-radius: 11px; padding: 10px 12px;
   }
   .rev-item.ok { border-left-color: #2ee08a; }
   .rev-item.no { border-left-color: #ff6b6b; }
-  .rev-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
-  .rev-num {
-    font-size: 12px; color: #7f8db0; background: #1c2740;
-    border-radius: 6px; padding: 2px 8px;
+
+  .rev-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    flex-wrap: wrap;
   }
-  .rev-q { font-size: 17px; font-weight: 600; letter-spacing: .5px; }
-  .rev-mark { margin-left: auto; font-size: 16px; }
-  .rev-body { font-size: 13px; color: #93a1c2; }
+  .rev-num {
+    font-size: 11px; color: #7f8db0; background: #1c2740;
+    border-radius: 5px; padding: 2px 6px; white-space: nowrap;
+  }
+  .rev-mark { margin-left: auto; font-size: 14px; }
+
+  /* 结算页题干：槽位式渲染，不使用占位符 */
+  .rev-q {
+    font-size: 14px; font-weight: 600;
+    display: inline-flex; align-items: center; flex-wrap: wrap;
+    gap: 2px;
+  }
+  .rev-q .katex { font-size: 1.05em; }
+  .rev-q .slot {
+    min-width: 30px; padding: 1px 6px; margin: 0 2px;
+    font-size: 13px;
+    display: inline-block;
+    vertical-align: middle;
+    cursor: default;
+  }
+  .rev-q .slot .katex { font-size: 0.95em; }
+
+  .rev-body { font-size: 12px; color: #93a1c2; line-height: 1.7; }
   .rev-body b.you { color: #ffb3b3; }
   .rev-body b.you.good { color: #8ff0c0; }
   .rev-body b.right { color: #8ff0c0; }
 
-  .again { margin-top: 26px; }
+  .again { margin-top: 22px; }
+  .rawtex { font-family: ui-monospace, Consolas, monospace; font-size: 13px; color: #b9c6e2; }
 </style>
 </head>
 <body>
 <div class="app">
 
-  <!-- ========== 设置页 ========== -->
-  <section id="setup" class="screen">
-    <h1>三角函数诱导公式挑战</h1>
-    <p class="sub">共 12 题 · 四选一 · 计时作答</p>
+  <section id="home" class="screen">
+    <h1>三角函数公式挑战</h1>
+    <p class="sub">公式填空 · 诱导公式 · 计时计分 · 动态难度</p>
 
-    <div class="mode-list">
-      <button class="mode-btn active" data-mode="sc">① 只包含 sin / cos</button>
-      <button class="mode-btn" data-mode="tan">② 只包含 tan</button>
-      <button class="mode-btn" data-mode="all">③ 全部包含</button>
+    <div class="tabs">
+      <button class="tab active" data-tab="challenge">挑战</button>
+      <button class="tab" data-tab="formulas">公式库</button>
     </div>
 
-    <button id="startBtn" class="primary">开始挑战</button>
+    <div id="tab-challenge">
+      <div class="sec-title">检测范围（可多选）</div>
+      <div class="cat-list" id="catList"></div>
 
-    <p class="note">
-      分数 = 用时(s) ÷ 正确率，<b>越小越好</b>。<br>
-      正确率低于 50% 直接判定为 ∞ 分不及格。<br>
-      答题后的反馈动画时间（每题 0.25s）不计入用时。
-    </p>
+      <div class="sec-title">题目数量</div>
+      <div class="seg" id="countSeg">
+        <button data-n="8">8 题</button>
+        <button data-n="12" class="active">12 题</button>
+        <button data-n="20">20 题</button>
+        <button data-n="30">30 题</button>
+        <button data-n="0">∞ 无尽</button>
+      </div>
+
+      <div class="tier-preview" id="tierPreview"></div>
+
+      <button id="startBtn" class="primary">开始挑战</button>
+
+      <p class="note">
+        得分 = 每题平均用时(秒) ÷ 正确率 ÷ 难度系数，<b>越小越好</b>。<br>
+        难度系数按实际出题的平均难度计算；固定题量时预览已按实际出题模拟，无尽模式以分类平均预估。<br>
+        正确率低于 50% 直接判定为 ∞ 分不及格。<br>
+        答题后的 0.25s 反馈动画不计入用时。
+      </p>
+    </div>
+
+    <div id="tab-formulas" hidden>
+      <div class="mask-bar">
+        <button id="maskOnBtn" class="ghost">蒙版全开</button>
+        <button id="maskOffBtn" class="ghost">蒙版全关</button>
+        <button id="revBtn" class="ghost">公式反向</button>
+        <span class="mask-hint">点击单个模糊公式可揭晓/再遮住；每个公式右侧「↔」可单独反向，反向时前面会标注。蒙版位置固定，不随反向移动。</span>
+      </div>
+      <div id="formulaList"></div>
+    </div>
   </section>
 
-  <!-- ========== 答题页 ========== -->
   <section id="quiz" class="screen" hidden>
     <div class="hud">
-      <span>第 <b id="qIndex">1</b> / 12 题</span>
+      <span>第 <b id="qIndex">1</b> / <b id="qTotal">12</b> 题</span>
       <span>⏱ <b id="timer">0.0</b>s</span>
       <span>✓ <b id="correctCount">0</b></span>
+      <span id="endlessWrap" hidden><button class="mini-btn" id="endBtn">结束</button></span>
     </div>
     <div class="question" id="question"></div>
-    <div class="options" id="options"></div>
+    <div class="blanks-panel" id="blanksPanel"></div>
   </section>
 
-  <!-- ========== 结果页 ========== -->
   <section id="result" class="screen" hidden>
     <div id="resultContent"></div>
   </section>
@@ -158,13 +338,11 @@
 </div>
 
 <script>
-/* ========================================================
-   基础工具
-   ======================================================== */
-const TOTAL = 12;
-
+/* ============================================================
+   工具
+   ============================================================ */
+const $ = id => document.getElementById(id);
 function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
-
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -172,355 +350,1073 @@ function shuffle(arr) {
   }
   return arr;
 }
-
 function isEven(n) { return n % 2 === 0; }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function tex(s) {
+  if (window.katex) {
+    try {
+      return katex.renderToString(s, { throwOnError: false, strict: false, trust: true });
+    } catch (e) {}
+  }
+  return '<span class="rawtex">' + escapeHtml(s) + '</span>';
+}
 
-/* ========================================================
-   核心：化简  f(m·π/2 + s·α)  →  sign · base(α)
-   base ∈ 'sin' | 'cos' | 'tan' | 'cot'
-   ======================================================== */
+function maskedTex(str, masked) {
+  const parts = str.split('§');
+  let out = '';
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) {
+      out += '<span class="maskable' + (masked ? ' masked' : '') + '">' +
+             tex(parts[i]) + '</span>';
+    } else {
+      out += tex(parts[i]);
+    }
+  }
+  return out;
+}
+
+function countTopLevelEquals(f) {
+  let depth = 0, count = 0;
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '{') depth++;
+    else if (f[i] === '}') depth--;
+    else if (f[i] === '=' && depth === 0) count++;
+  }
+  return count;
+}
+function canReverse(f) { return countTopLevelEquals(f) === 1; }
+
+/* ============================================================
+   反向公式：交换等号左右，蒙版位置保持不变
+   —— 原来在右边就留在右边，原来在左边就留在左边
+   ============================================================ */
+function reverseFormulaWithMask(f) {
+  let depth = 0, eqPos = -1;
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '{') depth++;
+    else if (f[i] === '}') depth--;
+    else if (f[i] === '=' && depth === 0) { eqPos = i; break; }
+  }
+  if (eqPos === -1) return f;
+
+  let L = f.slice(0, eqPos);
+  let R = f.slice(eqPos + 1);
+
+  const hasMaskL = L.includes('§');
+  const hasMaskR = R.includes('§');
+
+  L = L.replace(/§/g, '');
+  R = R.replace(/§/g, '');
+
+  let newL = R;
+  let newR = L;
+
+  // 关键：蒙版位置不随反向移动
+  if (hasMaskL) newL = '§' + newL + '§';
+  if (hasMaskR) newR = '§' + newR + '§';
+
+  return newL + ' = ' + newR;
+}
+
+/* ============================================================
+   诱导公式动态生成
+   ============================================================ */
 function simplify(func, m, s) {
   if (func === 'sin') {
     if (isEven(m)) {
       const k = m / 2;
-      const sign = isEven(k) ? 1 : -1;
-      return { sign: sign * s, base: 'sin' };
+      return { sign: (isEven(k) ? 1 : -1) * s, base: 'sin' };
     } else {
       const k = (m - 1) / 2;
-      const sign = isEven(k) ? 1 : -1;
-      return { sign: sign, base: 'cos' };
+      return { sign: isEven(k) ? 1 : -1, base: 'cos' };
     }
   }
   if (func === 'cos') {
     if (isEven(m)) {
       const k = m / 2;
-      const sign = isEven(k) ? 1 : -1;
-      return { sign: sign, base: 'cos' };
+      return { sign: isEven(k) ? 1 : -1, base: 'cos' };
     } else {
       const k = (m - 1) / 2;
-      const sign = isEven(k) ? 1 : -1;
-      return { sign: sign * (-s), base: 'sin' };
+      return { sign: (isEven(k) ? 1 : -1) * (-s), base: 'sin' };
     }
   }
-  // tan：周期 π，只看 m 的奇偶
-  if (isEven(m)) {
-    return { sign: s, base: 'tan' };
-  } else {
-    return { sign: -s, base: 'cot' };
-  }
+  if (isEven(m)) return { sign: s, base: 'tan' };
+  return { sign: -s, base: 'cot' };
 }
-
-/* ========================================================
-   展示
-   ======================================================== */
-function piTermStr(absM) {
+function piTermTex(absM) {
   if (isEven(absM)) {
     const k = absM / 2;
-    return k === 1 ? 'π' : k + 'π';
-  } else {
-    return absM === 1 ? 'π/2' : absM + 'π/2';
+    return k === 1 ? '\\pi' : k + '\\pi';
   }
+  if (absM === 1) return '\\dfrac{\\pi}{2}';
+  return '\\dfrac{' + absM + '\\pi}{2}';
 }
-
-function buildExpr(func, m, s) {
+function buildExprTex(func, m, s) {
   const absM = Math.abs(m);
-  const p = piTermStr(absM);
+  const p = piTermTex(absM);
   const negM = m < 0;
   let inner;
   if (Math.random() < 0.5) {
-    inner = (negM ? '−' : '') + p + (s > 0 ? ' + ' : ' − ') + 'α';
+    inner = (negM ? '-' : '') + p + (s > 0 ? '+' : '-') + '\\alpha';
   } else {
-    inner = (s > 0 ? 'α' : '−α') + (negM ? ' − ' : ' + ') + p;
+    inner = (s > 0 ? '\\alpha' : '-\\alpha') + (negM ? '-' : '+') + p;
   }
-  return `${func}(${inner})`;
+  return '\\' + func + '\\left(' + inner + '\\right)';
 }
-
-function optionText(o) {
-  const core = o.base === 'cot' ? '1/tan α' : `${o.base} α`;
-  return (o.sign < 0 ? '−' : '') + core;
+function optTex(o) {
+  const s = o.sign < 0 ? '-' : '';
+  if (o.base === 'cot') return s + '\\dfrac{1}{\\tan\\alpha}';
+  return s + '\\' + o.base + '\\alpha';
 }
-
-function sameOption(a, b) {
-  return a.sign === b.sign && a.base === b.base;
-}
-
-/* ========================================================
-   选项池
-   ======================================================== */
 const TRIG_OPTIONS = [
-  { sign: 1,  base: 'sin' },
-  { sign: -1, base: 'sin' },
-  { sign: 1,  base: 'cos' },
-  { sign: -1, base: 'cos' }
+  { sign: 1, base: 'sin' }, { sign: -1, base: 'sin' },
+  { sign: 1, base: 'cos' }, { sign: -1, base: 'cos' }
 ];
 const TAN_OPTIONS = [
-  { sign: 1,  base: 'tan' },
-  { sign: -1, base: 'tan' },
-  { sign: 1,  base: 'cot' },
-  { sign: -1, base: 'cot' }
+  { sign: 1, base: 'tan' }, { sign: -1, base: 'tan' },
+  { sign: 1, base: 'cot' }, { sign: -1, base: 'cot' }
 ];
-
-/* ========================================================
-   出题
-   ======================================================== */
-function makeQuestion(mode) {
+function genInduction(kind) {
   for (;;) {
-    let func;
-    const r = Math.random();
-    if (mode === 'sc')       func = r < 0.5 ? 'sin' : 'cos';
-    else if (mode === 'tan') func = 'tan';
-    else                     func = r < 0.34 ? 'sin' : r < 0.67 ? 'cos' : 'tan';
-
+    const func = kind === 'tan' ? 'tan' : (Math.random() < 0.5 ? 'sin' : 'cos');
     let m = 0;
     while (m === 0) m = randInt(-10, 10);
     const s = Math.random() < 0.5 ? 1 : -1;
-
     const ans = simplify(func, m, s);
+    if (ans.sign === 1 && (ans.base === 'sin' || ans.base === 'cos' || ans.base === 'tan')) continue;
 
-    // 排除结果恰为 +sinα / +cosα / +tanα 的题目
-    if (ans.sign === 1 && (ans.base === 'sin' || ans.base === 'cos' || ans.base === 'tan')) {
-      continue;
-    }
+    const stem = buildExprTex(func, m, s) + ' = @1@';
+    const pool = func === 'tan' ? TAN_OPTIONS : TRIG_OPTIONS;
+    const wrong = shuffle(pool.filter(o => !(o.sign === ans.sign && o.base === ans.base)))
+      .slice(0, 3).map(optTex);
 
-    const display = buildExpr(func, m, s);
-    const pool = (func === 'tan') ? TAN_OPTIONS : TRIG_OPTIONS;
-    const options = shuffle(pool.map(o => ({ ...o })));
-
-    return { display, answer: ans, options, userAnswer: null, userCorrect: false };
+    return {
+      fwd: {
+        display: stem,
+        blanks: [{ answer: optTex(ans), wrong: wrong }]
+      },
+      rev: null
+    };
   }
 }
 
-/* ========================================================
-   计时器（可暂停，用于扣除反馈动画时间）
-   ======================================================== */
+/* ============================================================
+   快捷构造
+   ============================================================ */
+const B = (answer, ...wrong) => ({ answer, wrong });
+const Q = (fwdDisplay, fwdBlanks, revDisplay, revBlanks) => ({
+  fwd: { display: fwdDisplay, blanks: fwdBlanks },
+  rev: revDisplay ? { display: revDisplay, blanks: revBlanks } : null
+});
+
+/* ============================================================
+   公式分类与题库
+   ============================================================ */
+const GROUPS = [
+  {
+    id: 'ind_sc',
+    title: '诱导公式 · sin / cos',
+    tag: '动态',
+    difficulty: 1.0,
+    formulas: [
+      '\\sin(\\pi-\\alpha)=§\\sin\\alpha§',
+      '\\cos(\\pi-\\alpha)=§-\\cos\\alpha§',
+      '\\sin\\left(\\dfrac{\\pi}{2}-\\alpha\\right)=§\\cos\\alpha§',
+      '\\cos\\left(\\dfrac{\\pi}{2}-\\alpha\\right)=§\\sin\\alpha§',
+      '\\sin(-\\alpha)=§-\\sin\\alpha§',
+      '\\cos(-\\alpha)=§\\cos\\alpha§',
+      '\\sin\\left(\\alpha+\\dfrac{\\pi}{2}\\right)=§\\cos\\alpha§',
+      '\\cos\\left(\\alpha+\\dfrac{\\pi}{2}\\right)=§-\\sin\\alpha§'
+    ],
+    gen: () => genInduction('sc')
+  },
+  {
+    id: 'ind_tan',
+    title: '诱导公式 · tan',
+    tag: '动态',
+    difficulty: 1.0,
+    formulas: [
+      '\\tan(\\pi+\\alpha)=§\\tan\\alpha§',
+      '\\tan(-\\alpha)=§-\\tan\\alpha§',
+      '\\tan\\left(\\dfrac{\\pi}{2}-\\alpha\\right)=§\\dfrac{1}{\\tan\\alpha}§',
+      '\\tan\\left(\\dfrac{\\pi}{2}+\\alpha\\right)=§-\\dfrac{1}{\\tan\\alpha}§'
+    ],
+    gen: () => genInduction('tan')
+  },
+  {
+    id: 'pyth',
+    title: '同角三角函数关系',
+    tag: '填空',
+    difficulty: 1.0,
+    formulas: [
+      '\\sin^2\\alpha+\\cos^2\\alpha=§1§',
+      '\\tan\\alpha=§\\dfrac{\\sin\\alpha}{\\cos\\alpha}§',
+      '1+\\tan^2\\alpha=§\\dfrac{1}{\\cos^2\\alpha}§'
+    ],
+    questions: [
+      Q('1-\\sin^2\\alpha=@1@',
+        [B('\\cos^2\\alpha', '-\\cos^2\\alpha', '\\sin^2\\alpha', '\\tan^2\\alpha')],
+        '\\cos^2\\alpha=@1@',
+        [B('1-\\sin^2\\alpha', '1+\\sin^2\\alpha', '\\sin^2\\alpha-1', '\\sin^2\\alpha')]),
+      Q('\\tan\\alpha=@1@',
+        [B('\\dfrac{\\sin\\alpha}{\\cos\\alpha}', '\\dfrac{\\cos\\alpha}{\\sin\\alpha}', '\\sin\\alpha\\cos\\alpha', '\\dfrac{1}{\\sin\\alpha}')],
+        '\\dfrac{\\sin\\alpha}{\\cos\\alpha}=@1@',
+        [B('\\tan\\alpha', '\\cot\\alpha', '\\sin\\alpha\\cos\\alpha', '\\dfrac{1}{\\tan\\alpha}')]),
+      Q('1+\\tan^2\\alpha=@1@',
+        [B('\\dfrac{1}{\\cos^2\\alpha}', '\\dfrac{1}{\\sin^2\\alpha}', '1-\\tan^2\\alpha', '\\dfrac{1}{\\cos\\alpha}')],
+        '\\dfrac{1}{\\cos^2\\alpha}=@1@',
+        [B('1+\\tan^2\\alpha', '1-\\tan^2\\alpha', '1+\\cot^2\\alpha', '\\tan^2\\alpha-1')])
+    ]
+  },
+  {
+    id: 'sumdiff',
+    title: '两角和与差',
+    tag: '填空',
+    difficulty: 1.2,
+    formulas: [
+      '\\sin(\\alpha\\pm\\beta)=§\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta§',
+      '\\cos(\\alpha\\pm\\beta)=§\\cos\\alpha\\cos\\beta\\mp\\sin\\alpha\\sin\\beta§',
+      '\\tan(\\alpha\\pm\\beta)=§\\dfrac{\\tan\\alpha\\pm\\tan\\beta}{1\\mp\\tan\\alpha\\tan\\beta}§'
+    ],
+    questions: [
+      Q('\\sin(\\alpha+\\beta)=@1@',
+        [B('\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta', '\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta', '\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta', '\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta')],
+        '\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta=@1@',
+        [B('\\sin(\\alpha+\\beta)', '\\sin(\\alpha-\\beta)', '\\cos(\\alpha+\\beta)', '\\cos(\\alpha-\\beta)')]),
+      Q('\\cos(\\alpha+\\beta)=@1@',
+        [B('\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta', '\\cos\\alpha\\cos\\beta+\\sin\\alpha\\sin\\beta', '\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta', '\\sin\\alpha\\cos\\beta-\\cos\\alpha\\sin\\beta')],
+        '\\cos\\alpha\\cos\\beta-\\sin\\alpha\\sin\\beta=@1@',
+        [B('\\cos(\\alpha+\\beta)', '\\cos(\\alpha-\\beta)', '\\sin(\\alpha+\\beta)', '\\sin(\\alpha-\\beta)')]),
+      Q('\\tan(\\alpha+\\beta)=@1@',
+        [B('\\dfrac{\\tan\\alpha+\\tan\\beta}{1-\\tan\\alpha\\tan\\beta}', '\\dfrac{\\tan\\alpha+\\tan\\beta}{1+\\tan\\alpha\\tan\\beta}', '\\dfrac{\\tan\\alpha-\\tan\\beta}{1+\\tan\\alpha\\tan\\beta}', '\\dfrac{1-\\tan\\alpha\\tan\\beta}{\\tan\\alpha+\\tan\\beta}')],
+        '\\dfrac{\\tan\\alpha+\\tan\\beta}{1-\\tan\\alpha\\tan\\beta}=@1@',
+        [B('\\tan(\\alpha+\\beta)', '\\tan(\\alpha-\\beta)', '\\tan(\\beta-\\alpha)', '\\dfrac{1}{\\tan(\\alpha+\\beta)}')]),
+      Q('\\sin(\\alpha+\\beta)=\\sin\\alpha\\cdot@1@+\\cos\\alpha\\cdot@2@',
+        [
+          B('\\cos\\beta', '\\sin\\beta', '\\cos\\alpha', '\\sin\\alpha'),
+          B('\\sin\\beta', '\\cos\\beta', '\\sin\\alpha', '\\cos\\alpha')
+        ],
+        '\\sin\\alpha\\cos\\beta+\\cos\\alpha\\sin\\beta=@1@\\cdot\\sin\\beta+@2@\\cdot\\cos\\beta',
+        [
+          B('\\cos\\alpha', '\\sin\\alpha', '\\cos\\beta', '\\sin\\beta'),
+          B('\\sin\\alpha', '\\cos\\alpha', '\\sin\\beta', '\\cos\\beta')
+        ])
+    ]
+  },
+  {
+    id: 'double',
+    title: '二倍角公式',
+    tag: '填空',
+    difficulty: 1.1,
+    formulas: [
+      '\\sin 2\\alpha=§2\\sin\\alpha\\cos\\alpha§',
+      '\\cos 2\\alpha=§\\cos^2\\alpha-\\sin^2\\alpha=2\\cos^2\\alpha-1=1-2\\sin^2\\alpha§',
+      '\\tan 2\\alpha=§\\dfrac{2\\tan\\alpha}{1-\\tan^2\\alpha}§'
+    ],
+    questions: [
+      Q('\\sin 2\\alpha=@1@',
+        [B('2\\sin\\alpha\\cos\\alpha', '\\sin^2\\alpha-\\cos^2\\alpha', '2\\cos^2\\alpha-1', '1-2\\sin^2\\alpha')],
+        '2\\sin\\alpha\\cos\\alpha=@1@',
+        [B('\\sin 2\\alpha', '\\cos 2\\alpha', '\\sin\\alpha', '2\\sin\\alpha')]),
+      Q('\\cos 2\\alpha=@1@',
+        [B('\\cos^2\\alpha-\\sin^2\\alpha', '\\sin^2\\alpha-\\cos^2\\alpha', '2\\sin\\alpha\\cos\\alpha', '\\cos^2\\alpha+\\sin^2\\alpha')],
+        '\\cos^2\\alpha-\\sin^2\\alpha=@1@',
+        [B('\\cos 2\\alpha', '\\sin 2\\alpha', '-\\cos 2\\alpha', '\\cos\\alpha')]),
+      Q('\\tan 2\\alpha=@1@',
+        [B('\\dfrac{2\\tan\\alpha}{1-\\tan^2\\alpha}', '\\dfrac{2\\tan\\alpha}{1+\\tan^2\\alpha}', '\\dfrac{1-\\tan^2\\alpha}{2\\tan\\alpha}', '\\dfrac{\\tan\\alpha}{1-\\tan^2\\alpha}')],
+        '\\dfrac{2\\tan\\alpha}{1-\\tan^2\\alpha}=@1@',
+        [B('\\tan 2\\alpha', '\\tan\\alpha', '\\tan^2\\alpha', '\\dfrac{1}{\\tan 2\\alpha}')])
+    ]
+  },
+  {
+    id: 'half',
+    title: '半角公式',
+    tag: '填空',
+    difficulty: 1.4,
+    formulas: [
+      '\\sin\\dfrac{\\alpha}{2}=§\\pm\\sqrt{\\dfrac{1-\\cos\\alpha}{2}}§',
+      '\\cos\\dfrac{\\alpha}{2}=§\\pm\\sqrt{\\dfrac{1+\\cos\\alpha}{2}}§',
+      '\\tan\\dfrac{\\alpha}{2}=§\\dfrac{\\sin\\alpha}{1+\\cos\\alpha}=\\dfrac{1-\\cos\\alpha}{\\sin\\alpha}§'
+    ],
+    questions: [
+      Q('\\sin\\dfrac{\\alpha}{2}=@1@',
+        [B('\\pm\\sqrt{\\dfrac{1-\\cos\\alpha}{2}}', '\\pm\\sqrt{\\dfrac{1+\\cos\\alpha}{2}}', '\\pm\\sqrt{\\dfrac{1-\\sin\\alpha}{2}}', '\\dfrac{1-\\cos\\alpha}{2}')],
+        '\\pm\\sqrt{\\dfrac{1-\\cos\\alpha}{2}}=@1@',
+        [B('\\sin\\dfrac{\\alpha}{2}', '\\cos\\dfrac{\\alpha}{2}', '\\tan\\dfrac{\\alpha}{2}', '\\sin\\alpha')]),
+      Q('\\cos\\dfrac{\\alpha}{2}=@1@',
+        [B('\\pm\\sqrt{\\dfrac{1+\\cos\\alpha}{2}}', '\\pm\\sqrt{\\dfrac{1-\\cos\\alpha}{2}}', '\\pm\\sqrt{\\dfrac{1+\\sin\\alpha}{2}}', '\\dfrac{1+\\cos\\alpha}{2}')],
+        '\\pm\\sqrt{\\dfrac{1+\\cos\\alpha}{2}}=@1@',
+        [B('\\cos\\dfrac{\\alpha}{2}', '\\sin\\dfrac{\\alpha}{2}', '\\tan\\dfrac{\\alpha}{2}', '\\cos\\alpha')]),
+      Q('\\tan\\dfrac{\\alpha}{2}=@1@',
+        [B('\\dfrac{\\sin\\alpha}{1+\\cos\\alpha}', '\\dfrac{\\sin\\alpha}{1-\\cos\\alpha}', '\\dfrac{1+\\cos\\alpha}{\\sin\\alpha}', '\\dfrac{1-\\cos\\alpha}{\\cos\\alpha}')],
+        '\\dfrac{\\sin\\alpha}{1+\\cos\\alpha}=@1@',
+        [B('\\tan\\dfrac{\\alpha}{2}', '\\cot\\dfrac{\\alpha}{2}', '\\tan\\alpha', '\\sin\\dfrac{\\alpha}{2}')])
+    ]
+  },
+  {
+    id: 'triple',
+    title: '三倍角公式',
+    tag: '填空',
+    difficulty: 1.4,
+    formulas: [
+      '\\sin 3\\alpha=§3\\sin\\alpha-4\\sin^3\\alpha§',
+      '\\cos 3\\alpha=§4\\cos^3\\alpha-3\\cos\\alpha§',
+      '\\tan 3\\alpha=§\\dfrac{3\\tan\\alpha-\\tan^3\\alpha}{1-3\\tan^2\\alpha}§'
+    ],
+    questions: [
+      Q('\\sin 3\\alpha=@1@',
+        [B('3\\sin\\alpha-4\\sin^3\\alpha', '4\\sin^3\\alpha-3\\sin\\alpha', '3\\sin\\alpha+4\\sin^3\\alpha', '4\\cos^3\\alpha-3\\cos\\alpha')],
+        '3\\sin\\alpha-4\\sin^3\\alpha=@1@',
+        [B('\\sin 3\\alpha', '\\cos 3\\alpha', '\\sin 2\\alpha', '\\sin\\alpha')]),
+      Q('\\cos 3\\alpha=@1@',
+        [B('4\\cos^3\\alpha-3\\cos\\alpha', '3\\cos\\alpha-4\\cos^3\\alpha', '4\\cos^3\\alpha+3\\cos\\alpha', '3\\sin\\alpha-4\\sin^3\\alpha')],
+        '4\\cos^3\\alpha-3\\cos\\alpha=@1@',
+        [B('\\cos 3\\alpha', '\\sin 3\\alpha', '\\cos 2\\alpha', '\\cos\\alpha')]),
+      Q('\\tan 3\\alpha=@1@',
+        [B('\\dfrac{3\\tan\\alpha-\\tan^3\\alpha}{1-3\\tan^2\\alpha}', '\\dfrac{3\\tan\\alpha+\\tan^3\\alpha}{1-3\\tan^2\\alpha}', '\\dfrac{3\\tan\\alpha-\\tan^3\\alpha}{1+3\\tan^2\\alpha}', '\\dfrac{\\tan^3\\alpha-3\\tan\\alpha}{1-3\\tan^2\\alpha}')])
+    ]
+  },
+  {
+    id: 'power',
+    title: '降幂 / 升幂公式',
+    tag: '填空',
+    difficulty: 1.2,
+    formulas: [
+      '\\sin^2\\alpha=§\\dfrac{1-\\cos 2\\alpha}{2}§',
+      '\\cos^2\\alpha=§\\dfrac{1+\\cos 2\\alpha}{2}§',
+      '1+\\cos 2\\alpha=§2\\cos^2\\alpha§',
+      '1-\\cos 2\\alpha=§2\\sin^2\\alpha§',
+      '1\\pm\\cos\\alpha=§2\\cos^2\\dfrac{\\alpha}{2}\\ \\text{或}\\ 2\\sin^2\\dfrac{\\alpha}{2}§'
+    ],
+    questions: [
+      Q('\\sin^2\\alpha=@1@',
+        [B('\\dfrac{1-\\cos 2\\alpha}{2}', '\\dfrac{1+\\cos 2\\alpha}{2}', '\\dfrac{1-\\cos\\alpha}{2}', '\\dfrac{1-\\sin 2\\alpha}{2}')],
+        '\\dfrac{1-\\cos 2\\alpha}{2}=@1@',
+        [B('\\sin^2\\alpha', '\\cos^2\\alpha', '\\sin\\alpha', '\\cos 2\\alpha')]),
+      Q('\\cos^2\\alpha=@1@',
+        [B('\\dfrac{1+\\cos 2\\alpha}{2}', '\\dfrac{1-\\cos 2\\alpha}{2}', '\\dfrac{1+\\cos\\alpha}{2}', '\\dfrac{1+\\sin 2\\alpha}{2}')],
+        '\\dfrac{1+\\cos 2\\alpha}{2}=@1@',
+        [B('\\cos^2\\alpha', '\\sin^2\\alpha', '\\cos\\alpha', '\\cos 2\\alpha')]),
+      Q('1+\\cos 2\\alpha=@1@',
+        [B('2\\cos^2\\alpha', '2\\sin^2\\alpha', '\\cos^2\\alpha', '2\\cos\\alpha')],
+        '2\\cos^2\\alpha=@1@',
+        [B('1+\\cos 2\\alpha', '1-\\cos 2\\alpha', '\\cos 2\\alpha', '1+\\cos\\alpha')]),
+      Q('1-\\cos 2\\alpha=@1@',
+        [B('2\\sin^2\\alpha', '2\\cos^2\\alpha', '\\sin^2\\alpha', '2\\sin\\alpha')],
+        '2\\sin^2\\alpha=@1@',
+        [B('1-\\cos 2\\alpha', '1+\\cos 2\\alpha', '\\cos 2\\alpha', '1-\\cos\\alpha')])
+    ]
+  },
+  {
+    id: 'sum2prod',
+    title: '和差化积',
+    tag: '填空',
+    difficulty: 1.5,
+    formulas: [
+      '\\sin\\alpha+\\sin\\beta=§2\\sin\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}§',
+      '\\sin\\alpha-\\sin\\beta=§2\\cos\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}§',
+      '\\cos\\alpha+\\cos\\beta=§2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}§',
+      '\\cos\\alpha-\\cos\\beta=§-2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}§'
+    ],
+    questions: [
+      Q('\\sin\\alpha+\\sin\\beta=@1@',
+        [B('2\\sin\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}',
+           '2\\cos\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}')],
+        '2\\sin\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}=@1@',
+        [B('\\sin\\alpha+\\sin\\beta', '\\sin\\alpha-\\sin\\beta', '\\cos\\alpha+\\cos\\beta', '\\cos\\alpha-\\cos\\beta')]),
+      Q('\\sin\\alpha-\\sin\\beta=@1@',
+        [B('2\\cos\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}')],
+        '2\\cos\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}=@1@',
+        [B('\\sin\\alpha-\\sin\\beta', '\\sin\\alpha+\\sin\\beta', '\\cos\\alpha-\\cos\\beta', '\\cos\\alpha+\\cos\\beta')]),
+      Q('\\cos\\alpha+\\cos\\beta=@1@',
+        [B('2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\cos\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}')],
+        '2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}=@1@',
+        [B('\\cos\\alpha+\\cos\\beta', '\\cos\\alpha-\\cos\\beta', '\\sin\\alpha+\\sin\\beta', '\\sin\\alpha-\\sin\\beta')]),
+      Q('\\cos\\alpha-\\cos\\beta=@1@',
+        [B('-2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}',
+           '-2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}',
+           '2\\cos\\dfrac{\\alpha+\\beta}{2}\\cos\\dfrac{\\alpha-\\beta}{2}')],
+        '-2\\sin\\dfrac{\\alpha+\\beta}{2}\\sin\\dfrac{\\alpha-\\beta}{2}=@1@',
+        [B('\\cos\\alpha-\\cos\\beta', '\\cos\\alpha+\\cos\\beta', '\\sin\\alpha-\\sin\\beta', '\\sin\\alpha+\\sin\\beta')])
+    ]
+  },
+  {
+    id: 'prod2sum',
+    title: '积化和差',
+    tag: '填空',
+    difficulty: 1.5,
+    formulas: [
+      '\\sin\\alpha\\cos\\beta=§\\dfrac{1}{2}[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]§',
+      '\\cos\\alpha\\sin\\beta=§\\dfrac{1}{2}[\\sin(\\alpha+\\beta)-\\sin(\\alpha-\\beta)]§',
+      '\\cos\\alpha\\cos\\beta=§\\dfrac{1}{2}[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]§',
+      '\\sin\\alpha\\sin\\beta=§-\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]§'
+    ],
+    questions: [
+      Q('\\sin\\alpha\\cos\\beta=@1@',
+        [B('\\dfrac{1}{2}[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\sin(\\alpha+\\beta)-\\sin(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]')],
+        '\\dfrac{1}{2}[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]=@1@',
+        [B('\\sin\\alpha\\cos\\beta', '\\cos\\alpha\\sin\\beta', '\\cos\\alpha\\cos\\beta', '\\sin\\alpha\\sin\\beta')]),
+      Q('\\cos\\alpha\\cos\\beta=@1@',
+        [B('\\dfrac{1}{2}[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\sin(\\alpha+\\beta)-\\sin(\\alpha-\\beta)]')],
+        '\\dfrac{1}{2}[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]=@1@',
+        [B('\\cos\\alpha\\cos\\beta', '\\sin\\alpha\\sin\\beta', '\\sin\\alpha\\cos\\beta', '\\cos\\alpha\\sin\\beta')]),
+      Q('\\sin\\alpha\\sin\\beta=@1@',
+        [B('-\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]',
+           '-\\dfrac{1}{2}[\\cos(\\alpha+\\beta)+\\cos(\\alpha-\\beta)]',
+           '\\dfrac{1}{2}[\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)]')],
+        '-\\dfrac{1}{2}[\\cos(\\alpha+\\beta)-\\cos(\\alpha-\\beta)]=@1@',
+        [B('\\sin\\alpha\\sin\\beta', '\\cos\\alpha\\cos\\beta', '\\sin\\alpha\\cos\\beta', '\\cos\\alpha\\sin\\beta')])
+    ]
+  },
+  {
+    id: 'aux',
+    title: '辅助角公式',
+    tag: '填空',
+    difficulty: 1.3,
+    formulas: [
+      'a\\sin x+b\\cos x=§\\sqrt{a^2+b^2}\\sin(x+\\varphi)§',
+      '\\sin x+\\cos x=§\\sqrt{2}\\sin\\left(x+\\dfrac{\\pi}{4}\\right)§',
+      '\\sin x+\\sqrt{3}\\cos x=§2\\sin\\left(x+\\dfrac{\\pi}{3}\\right)§',
+      '\\sqrt{3}\\sin x+\\cos x=§2\\sin\\left(x+\\dfrac{\\pi}{6}\\right)§'
+    ],
+    questions: [
+      Q('a\\sin x+b\\cos x=@1@',
+        [B('\\sqrt{a^2+b^2}\\sin(x+\\varphi)', '\\sqrt{a^2+b^2}\\cos(x+\\varphi)', '(a+b)\\sin(x+\\varphi)', '\\sqrt{a^2-b^2}\\sin(x+\\varphi)')]),
+      Q('\\sin x+\\sqrt{3}\\cos x=@1@',
+        [B('2\\sin\\left(x+\\dfrac{\\pi}{3}\\right)', '2\\sin\\left(x-\\dfrac{\\pi}{3}\\right)', '2\\sin\\left(x+\\dfrac{\\pi}{6}\\right)', '2\\cos\\left(x+\\dfrac{\\pi}{3}\\right)')]),
+      Q('\\sin x+\\cos x=@1@',
+        [B('\\sqrt{2}\\sin\\left(x+\\dfrac{\\pi}{4}\\right)', '\\sqrt{2}\\sin\\left(x-\\dfrac{\\pi}{4}\\right)', '\\sqrt{2}\\cos\\left(x+\\dfrac{\\pi}{4}\\right)', '2\\sin\\left(x+\\dfrac{\\pi}{4}\\right)')]),
+      Q('\\sqrt{3}\\sin x+\\cos x=@1@',
+        [B('2\\sin\\left(x+\\dfrac{\\pi}{6}\\right)', '2\\sin\\left(x-\\dfrac{\\pi}{6}\\right)', '2\\sin\\left(x+\\dfrac{\\pi}{3}\\right)', '2\\cos\\left(x+\\dfrac{\\pi}{6}\\right)')])
+    ]
+  },
+  {
+    id: 'universal',
+    title: '万能公式',
+    tag: '填空',
+    difficulty: 1.5,
+    formulas: [
+      't=\\tan\\dfrac{\\alpha}{2}',
+      '\\sin\\alpha=§\\dfrac{2t}{1+t^2}§',
+      '\\cos\\alpha=§\\dfrac{1-t^2}{1+t^2}§',
+      '\\tan\\alpha=§\\dfrac{2t}{1-t^2}§'
+    ],
+    questions: [
+      Q('\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\sin\\alpha=@1@',
+        [B('\\dfrac{2t}{1+t^2}', '\\dfrac{1-t^2}{1+t^2}', '\\dfrac{2t}{1-t^2}', '\\dfrac{t}{1+t^2}')],
+        '\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\dfrac{2t}{1+t^2}=@1@',
+        [B('\\sin\\alpha', '\\cos\\alpha', '\\tan\\alpha', '\\cos 2\\alpha')]),
+      Q('\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\cos\\alpha=@1@',
+        [B('\\dfrac{1-t^2}{1+t^2}', '\\dfrac{2t}{1+t^2}', '\\dfrac{t^2-1}{1+t^2}', '\\dfrac{1+t^2}{1-t^2}')],
+        '\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\dfrac{1-t^2}{1+t^2}=@1@',
+        [B('\\cos\\alpha', '\\sin\\alpha', '\\tan\\alpha', '\\sin 2\\alpha')]),
+      Q('\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\tan\\alpha=@1@',
+        [B('\\dfrac{2t}{1-t^2}', '\\dfrac{2t}{1+t^2}', '\\dfrac{1-t^2}{2t}', '\\dfrac{t}{1-t^2}')],
+        '\\left(t=\\tan\\dfrac{\\alpha}{2}\\right)\\quad \\dfrac{2t}{1-t^2}=@1@',
+        [B('\\tan\\alpha', '\\sin\\alpha', '\\cos\\alpha', '\\tan 2\\alpha')])
+    ]
+  }
+];
+
+/* ============================================================
+   公式库状态
+   ============================================================ */
+let formulaState = new Map();
+let globalRev = false;
+
+function formulaKey(gi, fi) { return gi + ':' + fi; }
+
+function initFormulaState() {
+  formulaState = new Map();
+  GROUPS.forEach((g, gi) => {
+    g.formulas.forEach((f, fi) => {
+      formulaState.set(formulaKey(gi, fi), { rev: false, masked: false });
+    });
+  });
+  globalRev = false;
+}
+
+function renderFormulaList() {
+  const box = $('formulaList');
+  let html = '';
+  GROUPS.forEach((g, gi) => {
+    html += `<div class="fgroup">
+      <h3 class="fgroup-title">${g.title}</h3>
+      <div class="fgroup-body">`;
+    g.formulas.forEach((f, fi) => {
+      const key = formulaKey(gi, fi);
+      const st = formulaState.get(key) || { rev: false, masked: false };
+      const reversible = canReverse(f);
+      const reversed = st.rev && reversible;
+      const display = reversed ? reverseFormulaWithMask(f) : f;
+      const content = maskedTex(display, st.masked);
+      const revLabel = reversed ? '<span class="rev-label">反向</span>' : '';
+      const revBtn = reversible
+        ? `<button class="rev-btn" data-key="${key}" title="单独反向该公式">↔</button>`
+        : '';
+      html += `<div class="fitem" data-key="${key}">
+        <div class="fitem-content">${revLabel}${content}</div>
+        ${revBtn}
+      </div>`;
+    });
+    html += `</div></div>`;
+  });
+  box.innerHTML = html;
+}
+
+$('maskOnBtn').addEventListener('click', () => {
+  formulaState.forEach(st => st.masked = true);
+  renderFormulaList();
+});
+$('maskOffBtn').addEventListener('click', () => {
+  formulaState.forEach(st => st.masked = false);
+  renderFormulaList();
+});
+$('revBtn').addEventListener('click', () => {
+  globalRev = !globalRev;
+  formulaState.forEach(st => st.rev = globalRev);
+  $('revBtn').classList.toggle('rev-on', globalRev);
+  $('revBtn').textContent = globalRev ? '正向显示' : '公式反向';
+  renderFormulaList();
+});
+
+document.addEventListener('click', e => {
+  const revBtn = e.target.closest('.rev-btn');
+  if (revBtn) {
+    const key = revBtn.dataset.key;
+    const st = formulaState.get(key);
+    if (st) {
+      st.rev = !st.rev;
+      renderFormulaList();
+    }
+    return;
+  }
+  const maskable = e.target.closest('.maskable');
+  if (maskable) {
+    const item = maskable.closest('.fitem');
+    if (item) {
+      const key = item.dataset.key;
+      const st = formulaState.get(key);
+      if (st) {
+        st.masked = !st.masked;
+        renderFormulaList();
+      }
+    }
+  }
+});
+
+/* ============================================================
+   计时器
+   ============================================================ */
 let accumulated = 0;
 let runningSince = null;
-
 function tStart()  { accumulated = 0; runningSince = Date.now(); }
 function tPause()  { if (runningSince !== null) { accumulated += Date.now() - runningSince; runningSince = null; } }
 function tResume() { if (runningSince === null) runningSince = Date.now(); }
-function tElapsed(){ return accumulated + (runningSince !== null ? Date.now() - runningSince : 0); }
-
-/* ========================================================
-   游戏状态
-   ======================================================== */
-let mode = 'sc';
-let questions = [];
-let current = 0;
-let correct = 0;
-let answered = false;
-let tickId = null;
-
-/* ========================================================
-   界面切换
-   ======================================================== */
-function showScreen(name) {
-  ['setup', 'quiz', 'result'].forEach(id => {
-    document.getElementById(id).hidden = (id !== name);
-  });
+function tElapsed() {
+  return accumulated + (runningSince !== null ? Date.now() - runningSince : 0);
 }
 
-/* ========================================================
-   模式选择
-   ======================================================== */
-document.querySelectorAll('.mode-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    mode = btn.dataset.mode;
+/* ============================================================
+   状态
+   ============================================================ */
+const state = {
+  selected: new Set(GROUPS.map(g => g.id)),
+  totalCount: 12,
+  endless: false,
+  questions: [],
+  current: 0,
+  correct: 0,
+  answered: false
+};
+let tickId = null;
+
+function showScreen(name) {
+  ['home', 'quiz', 'result'].forEach(id => $(id).hidden = (id !== name));
+}
+
+/* ============================================================
+   Tab 切换
+   ============================================================ */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const isChallenge = tab.dataset.tab === 'challenge';
+    $('tab-challenge').hidden = !isChallenge;
+    $('tab-formulas').hidden = isChallenge;
   });
 });
 
-document.getElementById('startBtn').addEventListener('click', startGame);
+/* ============================================================
+   分类勾选 + 难度显示
+   ============================================================ */
+function renderCategoryList() {
+  const box = $('catList');
+  box.innerHTML = '';
+  GROUPS.forEach(g => {
+    const label = document.createElement('label');
+    label.className = 'cat-item' + (state.selected.has(g.id) ? ' checked' : '');
+    label.innerHTML = `
+      <input type="checkbox" ${state.selected.has(g.id) ? 'checked' : ''}>
+      <span class="cat-name">${g.title}</span>
+      <span class="cat-tag">${g.tag} · 难度${g.difficulty.toFixed(2)}</span>
+    `;
+    label.querySelector('input').addEventListener('change', e => {
+      if (e.target.checked) state.selected.add(g.id);
+      else state.selected.delete(g.id);
+      label.classList.toggle('checked', e.target.checked);
+      renderTierPreview();
+    });
+    box.appendChild(label);
+  });
+}
 
-/* ========================================================
-   开始 / 重开
-   ======================================================== */
+function currentDifficulty() {
+  const gs = GROUPS.filter(g => state.selected.has(g.id));
+  if (gs.length === 0) return 1;
+  return gs.reduce((s, g) => s + g.difficulty, 0) / gs.length;
+}
+
+function estimateDifficulty() {
+  const gs = GROUPS.filter(g => state.selected.has(g.id));
+  if (gs.length === 0) return 1;
+  if (state.totalCount === 0) {
+    return gs.reduce((s, g) => s + g.difficulty, 0) / gs.length;
+  }
+  const pool = [];
+  for (let i = 0; i < state.totalCount; i++) pool.push(gs[i % gs.length]);
+  shuffle(pool);
+  let sum = 0;
+  for (const g of pool) {
+    const q = drawFromGroup(g);
+    sum += q.difficulty;
+  }
+  return sum / state.totalCount;
+}
+
+const TIERS = [
+  { max: 4,         label: '是人？',                       cls: 't1' },
+  { max: 8,         label: '外星人',                       cls: 't2' },
+  { max: 12,        label: '神',                           cls: 't3' },
+  { max: 18,        label: '666',                          cls: 't4' },
+  { max: 25,        label: '（这里或许有）超人',           cls: 't5' },
+  { max: 35,        label: '天才',                         cls: 't6' },
+  { max: Infinity,  label: '不及格，再接再厉。给我重修😠', cls: 'fail' }
+];
+
+function renderTierPreview() {
+  const D = estimateDifficulty();
+  const box = $('tierPreview');
+  const rows = TIERS.map((t, i) => {
+    const from = i === 0 ? 0 : TIERS[i - 1].max;
+    const range = t.max === Infinity ? `&gt; ${from}` : `${from} ~ ${t.max}`;
+    return `<div class="tier-row"><span>得分 <b>${range}</b></span><span>${t.label}</span></div>`;
+  }).join('');
+  const endlessNote = state.totalCount === 0
+    ? '<div style="margin-top:6px;font-size:11px;color:#b07bff;">无尽模式：当前 D 为分类平均预估，实际以出题平均为准。</div>'
+    : '';
+  box.innerHTML = `
+    <h4>评分对照表<span>当前难度系数 D = ${D.toFixed(2)}</span></h4>
+    ${rows}
+    <div style="margin-top:8px;font-size:11.5px;color:#6f7c99;">
+      得分 = 每题平均用时(秒) ÷ 正确率 ÷ D。<br>
+      难度越高的公式，D 越大，得分越小，越容易拿到好评价。
+    </div>
+    ${endlessNote}
+  `;
+}
+
+/* ============================================================
+   题量选择
+   ============================================================ */
+document.querySelectorAll('#countSeg button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#countSeg button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.totalCount = parseInt(btn.dataset.n, 10);
+    renderTierPreview();
+  });
+});
+
+/* ============================================================
+   出题
+   ============================================================ */
+function selectedGroups() {
+  return GROUPS.filter(g => state.selected.has(g.id));
+}
+
+function drawFromGroup(g) {
+  let q;
+  if (g.gen) {
+    q = g.gen();
+  } else {
+    q = g.questions[Math.floor(Math.random() * g.questions.length)];
+  }
+
+  const useRev = q.rev && Math.random() < 0.5;
+  const side = useRev ? q.rev : q.fwd;
+
+  return {
+    display: side.display,
+    blanks: side.blanks.map(b => ({
+      answer: b.answer,
+      wrong: Array.isArray(b.wrong) ? b.wrong.slice() : [],
+      userAnswer: null,
+      correct: null
+    })),
+    difficulty: g.difficulty
+  };
+}
+
+function getQuestion(i) {
+  if (i < state.questions.length) return state.questions[i];
+  const gs = selectedGroups();
+  const g = gs[Math.floor(Math.random() * gs.length)];
+  const q = drawFromGroup(g);
+  state.questions.push(q);
+  return q;
+}
+
+/* ============================================================
+   开始 / 结束
+   ============================================================ */
+$('startBtn').addEventListener('click', startGame);
+
 function startGame() {
-  // 清理上一局可能残留的计时器
+  if (state.selected.size === 0) {
+    alert('请至少勾选一个公式分类～');
+    return;
+  }
   clearInterval(tickId);
   tickId = null;
 
-  questions = [];
-  for (let i = 0; i < TOTAL; i++) questions.push(makeQuestion(mode));
+  state.endless = (state.totalCount === 0);
+  state.questions = [];
+  state.current = 0;
+  state.correct = 0;
+  state.answered = false;
 
-  current = 0;
-  correct = 0;
-  answered = false;
+  if (!state.endless) {
+    const gs = selectedGroups();
+    const pool = [];
+    for (let i = 0; i < state.totalCount; i++) pool.push(gs[i % gs.length]);
+    shuffle(pool);
+    state.questions = pool.map(g => drawFromGroup(g));
+  }
 
-  // 重置 HUD
-  document.getElementById('qIndex').textContent = '1';
-  document.getElementById('correctCount').textContent = '0';
-  document.getElementById('timer').textContent = '0.0';
-  document.getElementById('question').textContent = '';
-  document.getElementById('options').innerHTML = '';
-  document.getElementById('resultContent').innerHTML = '';
+  $('qIndex').textContent = '1';
+  $('qTotal').textContent = state.endless ? '∞' : state.totalCount;
+  $('timer').textContent = '0.0';
+  $('correctCount').textContent = '0';
+  $('question').innerHTML = '';
+  $('blanksPanel').innerHTML = '';
+  $('endlessWrap').hidden = !state.endless;
 
   showScreen('quiz');
-
   tStart();
-
   tickId = setInterval(() => {
-    document.getElementById('timer').textContent = (tElapsed() / 1000).toFixed(1);
+    $('timer').textContent = (tElapsed() / 1000).toFixed(1);
   }, 100);
 
   renderQuestion();
 }
 
-function restart() {
-  // 彻底停止计时
-  clearInterval(tickId);
-  tickId = null;
-  tPause();
-  accumulated = 0;
-  runningSince = null;
+$('endBtn').addEventListener('click', () => {
+  if (state.answered) return;
+  finish();
+});
 
-  // 清空本局状态（保留当前选中的模式）
-  questions = [];
-  current = 0;
-  correct = 0;
-  answered = false;
-
-  document.getElementById('qIndex').textContent = '1';
-  document.getElementById('correctCount').textContent = '0';
-  document.getElementById('timer').textContent = '0.0';
-  document.getElementById('question').textContent = '';
-  document.getElementById('options').innerHTML = '';
-  document.getElementById('resultContent').innerHTML = '';
-
-  showScreen('setup');
-}
-
-/* ========================================================
+/* ============================================================
    渲染题目
-   ======================================================== */
+   ============================================================ */
 function renderQuestion() {
-  answered = false;
-  const q = questions[current];
+  state.answered = false;
+  const q = getQuestion(state.current);
 
-  document.getElementById('qIndex').textContent = current + 1;
-  document.getElementById('correctCount').textContent = correct;
-  document.getElementById('question').textContent = q.display;
+  $('qIndex').textContent = state.current + 1;
+  $('correctCount').textContent = state.correct;
 
-  const box = document.getElementById('options');
-  box.innerHTML = '';
+  const parts = q.display.split(/(@\d+@)/);
+  let html = '';
+  parts.forEach(part => {
+    const m = part.match(/^@(\d+)@$/);
+    if (m) {
+      const idx = parseInt(m[1], 10) - 1;
+      const b = q.blanks[idx];
+      const filled = b.userAnswer !== null;
+      html += `<span class="slot ${filled ? 'filled' : ''}" data-idx="${idx}">` +
+              (filled ? tex(b.userAnswer) : '<span class="slot-q">?</span>') +
+              `</span>`;
+    } else {
+      html += tex(part);
+    }
+  });
+  $('question').innerHTML = html;
 
-  q.options.forEach((o, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'option';
-    btn.textContent = optionText(o);
-    btn.dataset.i = i;
-    btn.addEventListener('click', () => choose(btn, o, i));
-    box.appendChild(btn);
+  const panel = $('blanksPanel');
+  panel.innerHTML = '';
+  q.blanks.forEach((b, idx) => {
+    const group = document.createElement('div');
+    group.className = 'blank-group';
+
+    const label = document.createElement('div');
+    label.className = 'blank-label';
+    label.textContent = q.blanks.length > 1 ? `空 ${idx + 1}` : '选择正确答案';
+    group.appendChild(label);
+
+    const opts = document.createElement('div');
+    opts.className = 'blank-options';
+
+    const all = shuffle([b.answer, ...b.wrong]);
+    all.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.innerHTML = tex(opt);
+      btn.dataset.opt = opt;
+      btn.dataset.idx = idx;
+      btn.addEventListener('click', () => chooseBlank(idx, opt, btn));
+      opts.appendChild(btn);
+    });
+
+    group.appendChild(opts);
+    panel.appendChild(group);
   });
 }
 
-/* ========================================================
+/* ============================================================
    作答
-   ======================================================== */
-function choose(btn, opt, idx) {
-  if (answered) return;
-  answered = true;
+   ============================================================ */
+function chooseBlank(idx, opt, btn) {
+  if (state.answered) return;
+  const q = getQuestion(state.current);
+  const b = q.blanks[idx];
+  if (b.userAnswer !== null) return;
 
-  tPause();   // 反馈动画期间不计时
+  b.userAnswer = opt;
 
-  const q = questions[current];
-  const isRight = sameOption(opt, q.answer);
-
-  q.userAnswer = opt;
-  q.userCorrect = isRight;
-  if (isRight) correct++;
-
-  btn.classList.add(isRight ? 'correct' : 'wrong');
-
-  if (!isRight) {
-    const btns = document.querySelectorAll('.option');
-    btns.forEach((b, i) => {
-      if (sameOption(q.options[i], q.answer)) b.classList.add('correct');
-    });
+  const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+  if (slot) {
+    slot.classList.add('filled');
+    slot.innerHTML = tex(opt);
   }
+  btn.classList.add('selected');
 
-  document.getElementById('correctCount').textContent = correct;
+  if (q.blanks.every(bb => bb.userAnswer !== null)) {
+    submitQuestion();
+  }
+}
+
+function submitQuestion() {
+  state.answered = true;
+  tPause();
+
+  const q = getQuestion(state.current);
+  let allCorrect = true;
+
+  q.blanks.forEach((b, idx) => {
+    const ok = (b.userAnswer === b.answer);
+    b.correct = ok;
+    if (!ok) allCorrect = false;
+
+    const slot = document.querySelector(`.slot[data-idx="${idx}"]`);
+    if (slot) slot.classList.add(ok ? 'correct' : 'wrong');
+
+    document.querySelectorAll(`.blank-options button[data-idx="${idx}"]`).forEach(btn => {
+      if (btn.dataset.opt === b.answer) btn.classList.add('correct');
+      else if (btn.dataset.opt === b.userAnswer && !ok) btn.classList.add('wrong');
+    });
+  });
+
+  if (allCorrect) state.correct++;
+  $('correctCount').textContent = state.correct;
 
   setTimeout(() => {
-    if (current === TOTAL - 1) {
+    const isLast = !state.endless && (state.current + 1 >= state.totalCount);
+    if (isLast) {
       finish();
     } else {
-      current++;
+      state.current++;
       renderQuestion();
-      tResume();   // 下一题开始，继续计时
+      tResume();
     }
   }, 250);
 }
 
-/* ========================================================
-   结束
-   ======================================================== */
+/* ============================================================
+   评分档位
+   ============================================================ */
+function tierOf(score) {
+  if (score === Infinity) return TIERS[TIERS.length - 1];
+  for (const t of TIERS) if (score <= t.max) return t;
+  return TIERS[TIERS.length - 1];
+}
+
+/* ============================================================
+   结算页题干渲染：槽位式，不用任何占位符
+   ============================================================ */
+function renderReviewStem(q) {
+  const parts = q.display.split(/(@\d+@)/);
+  let html = '';
+  parts.forEach(part => {
+    const m = part.match(/^@(\d+)@$/);
+    if (m) {
+      const idx = parseInt(m[1], 10) - 1;
+      const b = q.blanks[idx];
+      if (b.userAnswer !== null) {
+        const cls = b.correct ? 'correct' : 'wrong';
+        html += `<span class="slot ${cls}">${tex(b.userAnswer)}</span>`;
+      } else {
+        html += `<span class="slot"><span class="slot-q">?</span></span>`;
+      }
+    } else {
+      html += tex(part);
+    }
+  });
+  return html;
+}
+
+/* ============================================================
+   结束结算
+   ============================================================ */
 function finish() {
   clearInterval(tickId);
   tickId = null;
   tPause();
 
+  const answeredQs = state.questions.filter(q =>
+    q.blanks && q.blanks.every(b => b.userAnswer !== null)
+  );
+  const n = answeredQs.length;
   const timeSec = tElapsed() / 1000;
-  const acc = correct / TOTAL;
+  const acc = n > 0 ? state.correct / n : 0;
 
-  let score, verdict, cls;
+  const D = n > 0
+    ? answeredQs.reduce((s, q) => s + (q.difficulty || 1), 0) / n
+    : currentDifficulty();
 
-  if (acc < 0.5) {
-    score = Infinity;
-    verdict = '不及格，再接再厉。给我重修😠';
-    cls = 'fail';
-  } else {
-    score = timeSec / acc;
-    if (score <= 24)       { verdict = '是人？';               cls = 't1'; }
-    else if (score <= 48)  { verdict = '外星人';               cls = 't2'; }
-    else if (score <= 72)  { verdict = '神';                   cls = 't3'; }
-    else if (score <= 96)  { verdict = '666';                  cls = 't4'; }
-    else if (score <= 120) { verdict = '（这里或许有）超人';    cls = 't5'; }
-    else if (score <= 144) { verdict = '天才';                 cls = 't6'; }
-    else                   { verdict = '不及格，再接再厉。给我重修😠'; cls = 'fail'; }
-  }
+  let score;
+  if (acc < 0.5 || n === 0) score = Infinity;
+  else score = (timeSec / n) / acc / D;
 
-  // 逐题回顾
+  const tier = tierOf(score);
+
   let review = '';
-  questions.forEach((q, i) => {
-    const ok = q.userCorrect;
+  answeredQs.forEach((q, i) => {
+    const ok = q.blanks.every(b => b.correct);
+    const userAns = q.blanks.map(b => tex(b.userAnswer)).join(' ');
+    const rightAns = q.blanks.map(b => tex(b.answer)).join(' ');
     review += `
       <div class="rev-item ${ok ? 'ok' : 'no'}">
         <div class="rev-head">
           <span class="rev-num">第 ${i + 1} 题</span>
-          <span class="rev-q">${q.display}</span>
+          <span class="rev-q">${renderReviewStem(q)}</span>
           <span class="rev-mark">${ok ? '✅' : '❌'}</span>
         </div>
         <div class="rev-body">
-          你的答案：<b class="you ${ok ? 'good' : ''}">${optionText(q.userAnswer)}</b>
-          ｜ 正确答案：<b class="right">${optionText(q.answer)}</b>
+          你的答案：<b class="you ${ok ? 'good' : ''}">${userAns}</b>
+          ｜ 正确答案：<b class="right">${rightAns}</b>
         </div>
       </div>`;
   });
 
-  document.getElementById('resultContent').innerHTML = `
-    <h2 class="verdict ${cls}">${verdict}</h2>
+  const tierLines = TIERS.map((t, i) => {
+    const from = i === 0 ? 0 : TIERS[i - 1].max;
+    const range = t.max === Infinity ? `&gt; ${from}` : `${from} ~ ${t.max}`;
+    const mark = (t === tier) ? ' ← 你在这里' : '';
+    return `<div><b>${range}</b> → ${t.label}${mark}</div>`;
+  }).join('');
+
+  $('resultContent').innerHTML = `
+    <h2 class="verdict ${tier.cls}">${tier.label}</h2>
 
     <div class="stats">
+      <div class="stat"><span>题数</span><b>${n}</b></div>
       <div class="stat"><span>用时</span><b>${timeSec.toFixed(1)}s</b></div>
       <div class="stat"><span>正确率</span><b>${(acc * 100).toFixed(0)}%</b></div>
+      <div class="stat"><span>实际难度</span><b>${D.toFixed(2)}</b></div>
       <div class="stat"><span>得分</span><b>${score === Infinity ? '∞' : score.toFixed(2)}</b></div>
     </div>
 
     <p class="note">
-      得分 = 用时 ÷ 正确率，越小越好。<br>
-      注：（WSNB!WHJNB!）每题答完后的 0.25s 反馈动画时间已从计时中扣除，不计入用时。
+      得分 = 每题平均用时(秒) ÷ 正确率 ÷ 实际难度，<b>越小越好</b>。<br>
+      实际难度 = 已答题目所属分类难度的平均值。<br>
+      正确率低于 50% 直接判定为 ∞ 分不及格。<br>
+      注：每题答完后的 0.25s 反馈动画时间已从计时中扣除。
     </p>
+
+    <div class="tier-table">
+      <div style="color:#cfe0ff;margin-bottom:6px;">评分档位（已含实际难度 ${D.toFixed(2)}）</div>
+      ${tierLines}
+    </div>
 
     <div class="review">${review}</div>
 
     <button class="primary again" id="againBtn">再来一次</button>
   `;
 
-  document.getElementById('againBtn').addEventListener('click', restart);
-
+  $('againBtn').addEventListener('click', restart);
   showScreen('result');
+}
+
+/* ============================================================
+   重开
+   ============================================================ */
+function restart() {
+  clearInterval(tickId);
+  tickId = null;
+  tPause();
+  accumulated = 0;
+  runningSince = null;
+
+  state.questions = [];
+  state.current = 0;
+  state.correct = 0;
+  state.answered = false;
+
+  $('qIndex').textContent = '1';
+  $('qTotal').textContent = state.endless ? '∞' : state.totalCount;
+  $('timer').textContent = '0.0';
+  $('correctCount').textContent = '0';
+  $('question').innerHTML = '';
+  $('blanksPanel').innerHTML = '';
+  $('resultContent').innerHTML = '';
+
+  showScreen('home');
+  renderTierPreview();
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+function init() {
+  initFormulaState();
+  renderCategoryList();
+  renderTierPreview();
+  renderFormulaList();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
 }
 </script>
 </body>
